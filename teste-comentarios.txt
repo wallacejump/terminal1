@@ -1,0 +1,26 @@
+// Teste do parser de comentários
+// Este arquivo demonstra o comportamento correto dos comentários
+
+// Comando comentado - NÃO deve ser enviado
+//>SED215 UT58++ GS04++&&UT50++&&SG31++ BTT V8 {SCC21 5}{STB170 QCT59,7,5}{PFL_TEST_,2500,6,3000}<
+
+// Comando ativo - DEVE ser enviado
+>SED215 UT58++ GS04++&&UT50++&&SG31++ BTT V8 {SCC21 5}{STB170 QCT59,7,5}{TBEP0020100501500010}<
+
+// Outros testes
+>QVR<
+
+// Comando comentado
+//>QTF<
+
+// Comando ativo
+>QSN<
+
+// Teste com múltiplos comandos comentados
+//>CMD1< >CMD2< >CMD3<
+
+// Múltiplos comandos ativos
+>QVR< >QTF<
+
+// Fim do teste
+

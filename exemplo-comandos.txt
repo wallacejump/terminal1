@@ -1,0 +1,33 @@
+// Exemplo de arquivo de comandos para IP Terminal
+// Linhas iniciadas com // são comentários e serão ignoradas
+// Comandos devem estar entre > e <
+
+// Consultar informações do dispositivo
+>QVR<
+>QSN<
+>QTF<
+
+// Comando comentado (NÃO será enviado)
+//>SED215 UT58++ GS04++&&UT50++&&SG31++ BTT V8 {SCC21 5}{STB170 QCT59,7,5}{PFL_TEST_,2500,6,3000}<
+
+// Comando ativo (SERÁ enviado)
+>SED215 UT58++ GS04++&&UT50++&&SG31++ BTT V8 {SCC21 5}{STB170 QCT59,7,5}{TBEP0020100501500010}<
+
+// Configurar parâmetros
+>SSXP01<
+>SSXP11<
+
+// Consultar status após configuração
+>QTF<
+
+// Múltiplos comandos na mesma linha também funcionam
+>QVR< >QSN<
+
+// Comando comentado inline também é ignorado
+//>QTF<
+
+// Linha vazia ou só comentário será ignorada
+
+>QTF<
+
+// Fim do arquivo

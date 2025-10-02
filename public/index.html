@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Terminal - Sistema de Telemetria VIRLOC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="top-header">
+            <h1>IP Terminal</h1>
+            <p>Sistema de Comunicação UDP - Protocolo XVM VIRLOC</p>
+            <div class="status">
+                <span id="connectionStatus" class="status-connecting">Conectando...</span>
+                <span id="deviceCount" class="device-count">0 dispositivos ativos</span>
+            </div>
+            </div>
+        </header>
+        <!-- Main Layout -->
+        <main>
+
+                    <!-- Sidebar fixa com dispositivos -->
+                        <aside class="sidebar">
+                            <h3>📟 Dispositivos</h3>
+                            <p class="subtitle">Últimas 1h</p>
+                            <div id="deviceList" class="device-list">
+                                <div class="no-devices">Nenhum dispositivo ativo</div>
+                            </div>
+                        </aside>
+
+            <div class="layout-container">
+               <!-- Área principal -->
+                <div class="main-content">
+                    <!-- Seção de Comandos -->
+                    <section class="command-section">
+                        <div class="section-header">
+                            <h3>⚡ Envio de Comandos</h3>
+                            <div class="command-type-selector">
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="commandType" value="commands" id="commandTypeCommands" checked>
+                                        <span class="radio-custom"></span>
+                                        <span class="radio-text">📝 Comandos</span>
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="commandType" value="script" id="commandTypeScript">
+                                        <span class="radio-custom"></span>
+                                        <span class="radio-text">📄 Script</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-content">
+                            <!-- Formulário de comandos -->
+                            <div id="commandsForm" class="commands-container">
+                                <div class="command-form">
+                                    <h4>📝 Comando Individual</h4>
+                                    <div class="form-row">
+                                        <select id="deviceSelect" class="device-select">
+                                            <option value="">Selecione um dispositivo...</option>
+                                        </select>
+                                        <input 
+                                            type="text" 
+                                            id="commandInput" 
+                                            placeholder="Digite o comando (ex: QVR, QSN, SSXP01, etc.)" 
+                                            class="command-input"
+                                        />
+                                        <button id="sendCommand" class="btn btn-primary" disabled>Enviar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Formulário de script -->
+                            <div id="scriptForm" class="script-container" style="display: none;">
+                                <div class="script-form">
+                                    <h4>📄 Envio por Arquivo</h4>
+                                    <div class="file-form-row">
+                                        <select id="fileDeviceSelect" class="device-select">
+                                            <option value="">Selecione um dispositivo...</option>
+                                        </select>
+                                        <input 
+                                            type="file" 
+                                            id="commandFile" 
+                                            accept=".txt"
+                                            class="file-input"
+                                        />
+                                        <button id="sendFileCommands" class="btn btn-primary" disabled>Enviar Arquivo</button>
+                                        <button id="stopFileCommands" class="btn btn-secondary" disabled>Parar</button>
+                                    </div>
+                                    <div class="file-status">
+                                        <div id="fileProgress" class="progress-bar">
+                                            <div class="progress-fill"></div>
+                                        </div>
+                                        <div id="fileStatusText" class="status-text">Nenhum arquivo selecionado</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ajuda -->
+                        <div class="command-help">
+                            <details>
+                                <summary>💡 Informações e Formatos</summary>
+                                <div class="help-content">
+                                    <div class="command-category">
+                                        <h4>Comandos</h4>
+                                        <p>Envio de comandos individuais para o dispositivo.</p>
+                                        <p><strong>Query (Q):</strong> QVR (versão), QSN (série), QTF (status)</p>
+                                        <p><strong>Set (S):</strong> SSXP01 (parâmetro XP), STD... (data/hora)</p>
+                                    </div>
+                                    <div class="command-category">
+                                        <h4>Script</h4>
+                                        <p>Envio de múltiplos comandos através de arquivo TXT.</p>
+                                        <p><strong>Formato do Arquivo:</strong></p>
+                                        <ul>
+                                            <li>Comandos entre <code>&gt;</code> e <code>&lt;</code></li>
+                                            <li>Uma linha por comando</li>
+                                            <li>Comentários com <code>//</code> são ignorados</li>
+                                        </ul>
+                                        <pre><code>// Comentário
+>QVR&lt;
+// Comando comentado (ignorado)
+//>QTF&lt;
+>SSXP01&lt;</code></pre>
+                                    </div>
+                                </div>
+                            </details>
+                        </div>
+                    </section>
+
+                    <!-- Seção de Logs -->
+                    <section class="log-section">
+                        <div class="section-header">
+                            <div class="section-title">
+                                <h3>📝 Log de Comunicação</h3>
+                                <div class="ack-control">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" id="autoAckEnabled" checked>
+                                        <span class="checkmark"></span>
+                                        Enviar ACK automático
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="section-controls">
+                                <div class="log-actions">
+                                    <button id="scrollToTop" class="btn btn-secondary" title="Ir para o início (logs mais antigos)">⬆️ Início</button>
+                                    <button id="scrollToBottom" class="btn btn-secondary" title="Ir para o final (logs mais recentes)">⬇️ Final</button>
+                                </div>
+                                <div class="log-management">
+                                    <button id="clearLogs" class="btn btn-secondary">Limpar</button>
+                                    <button id="pauseLogs" class="btn btn-secondary">Pausar</button>
+                                    <span class="log-count">0 mensagens</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="section-content">
+                            <div class="log-wrapper">
+                                <div id="logContainer" class="log-container">
+                                    <div class="log-placeholder">Aguardando mensagens...</div>
+                                </div>
+                                <div id="scrollIndicator" class="scroll-indicator">
+                                    <div class="scroll-thumb"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
